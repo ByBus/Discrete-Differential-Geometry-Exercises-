@@ -120,9 +120,14 @@ Vector<size_t> SimplicialComplexOperators::buildVertexVector(const MeshSubset& s
  * Returns: Vector of length |E|, where |E| = # of edges in mesh.
  */
 Vector<size_t> SimplicialComplexOperators::buildEdgeVector(const MeshSubset& subset) const {
+    auto vector = Vector<size_t>(mesh->nEdges());
+    vector.setZero();
 
-    // TODO
-    return Vector<size_t>::Zero(1);
+    for (const size_t edge :  subset.edges) {
+        vector[edge] = 1;
+    }
+
+    return vector;
 }
 
 /*
