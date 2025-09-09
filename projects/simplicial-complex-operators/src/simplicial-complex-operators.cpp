@@ -103,9 +103,14 @@ SparseMatrix<size_t> SimplicialComplexOperators::buildFaceEdgeAdjacencyMatrix() 
  * Returns: Vector of length |V|, where |V| = # of vertices in the mesh.
  */
 Vector<size_t> SimplicialComplexOperators::buildVertexVector(const MeshSubset& subset) const {
+    auto vector = Vector<size_t>(mesh->nVertices());
+    vector.setZero();
 
-    // TODO
-    return Vector<size_t>::Zero(1);
+    for (const size_t v :  subset.vertices) {
+        vector[v] = 1;
+    }
+
+    return vector;
 }
 
 /*
