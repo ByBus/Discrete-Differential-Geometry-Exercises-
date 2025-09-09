@@ -81,9 +81,19 @@ SparseMatrix<size_t> SimplicialComplexOperators::buildVertexEdgeAdjacencyMatrix(
  * Returns: The sparse face-edge adjacency matrix which gets stored in the global variable A1.
  */
 SparseMatrix<size_t> SimplicialComplexOperators::buildFaceEdgeAdjacencyMatrix() const {
+    size_t rows = mesh->nFaces();
+    size_t cols = mesh->nEdges();
+    SparseMatrix<size_t> matrix = SparseMatrix<size_t>(rows, cols);
+    matrix.reserve(Eigen::VectorXi::Constant(cols,2));
 
-    // TODO
-    return identityMatrix<size_t>(1); // placeholder
+    for (Face face : mesh->faces()) {
+        auto faceIndex = face.getIndex();
+        for (Edge edge : face.adjacentEdges()) {
+            matrix.insert(faceIndex, edge.getIndex()) = 1;
+        }
+    }
+    matrix.makeCompressed();
+    return matrix;
 }
 
 /*
