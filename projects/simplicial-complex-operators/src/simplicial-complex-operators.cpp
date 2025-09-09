@@ -59,7 +59,7 @@ SparseMatrix<size_t> SimplicialComplexOperators::buildVertexEdgeAdjacencyMatrix(
     size_t rows = mesh->nEdges();
     size_t cols = mesh->nVertices();
     SparseMatrix<size_t> matrix = SparseMatrix<size_t>(rows, cols);
-    matrix.reserve(Eigen::VectorXi::Constant(cols,2));
+    matrix.reserve(Eigen::VectorXi::Constant(cols, 2));
     // Note: You can build an Eigen sparse matrix from triplets, then return it as a Geometry Central SparseMatrix.
     // See <https://eigen.tuxfamily.org/dox/group__TutorialSparse.html> for documentation.
     EdgeSet edges = mesh->edges();
@@ -84,7 +84,7 @@ SparseMatrix<size_t> SimplicialComplexOperators::buildFaceEdgeAdjacencyMatrix() 
     size_t rows = mesh->nFaces();
     size_t cols = mesh->nEdges();
     SparseMatrix<size_t> matrix = SparseMatrix<size_t>(rows, cols);
-    matrix.reserve(Eigen::VectorXi::Constant(cols,2));
+    matrix.reserve(Eigen::VectorXi::Constant(cols, 2));
 
     for (Face face : mesh->faces()) {
         auto faceIndex = face.getIndex();
@@ -106,7 +106,7 @@ Vector<size_t> SimplicialComplexOperators::buildVertexVector(const MeshSubset& s
     auto vector = Vector<size_t>(mesh->nVertices());
     vector.setZero();
 
-    for (const size_t v :  subset.vertices) {
+    for (const size_t v : subset.vertices) {
         vector[v] = 1;
     }
 
@@ -123,7 +123,7 @@ Vector<size_t> SimplicialComplexOperators::buildEdgeVector(const MeshSubset& sub
     auto vector = Vector<size_t>(mesh->nEdges());
     vector.setZero();
 
-    for (const size_t edge :  subset.edges) {
+    for (const size_t edge : subset.edges) {
         vector[edge] = 1;
     }
 
@@ -140,7 +140,7 @@ Vector<size_t> SimplicialComplexOperators::buildFaceVector(const MeshSubset& sub
     auto vector = Vector<size_t>(mesh->nFaces());
     vector.setZero();
 
-    for (const size_t face :  subset.faces) {
+    for (const size_t face : subset.faces) {
         vector[face] = 1;
     }
 
@@ -154,9 +154,34 @@ Vector<size_t> SimplicialComplexOperators::buildFaceVector(const MeshSubset& sub
  * Returns: The star of the given subset.
  */
 MeshSubset SimplicialComplexOperators::star(const MeshSubset& subset) const {
+    auto vertVector = buildVertexVector(subset);
+    auto edgesVector = buildEdgeVector(subset);
 
-    // TODO
-    return subset; // placeholder
+    auto vertsToEdge = buildVertexEdgeAdjacencyMatrix();
+    auto faceToEdge = buildFaceEdgeAdjacencyMatrix();
+
+    std::set<size_t> edgesStar(subset.edges.begin(), subset.edges.end());
+    std::set<size_t> facesStar(subset.faces.begin(), subset.faces.end());
+
+    for (int k = 0; k < vertsToEdge.outerSize(); ++k) {
+        for (SparseMatrix<size_t>::InnerIterator it(vertsToEdge, k); it; ++it) {
+            if (vertVector(it.col()) == 1) {
+                auto edge= it.row();
+                edgesStar.insert(edge);
+                edgesVector[edge] = 1;
+            }
+        }
+    }
+
+    for (int k = 0; k < faceToEdge.outerSize(); ++k) {
+        for (SparseMatrix<size_t>::InnerIterator it(faceToEdge, k); it; ++it) {
+            if (edgesVector(it.col()) == 1) {
+                facesStar.insert(it.row());
+            }
+        }
+    }
+
+    return MeshSubset(subset.vertices, edgesStar, facesStar);
 }
 
 
