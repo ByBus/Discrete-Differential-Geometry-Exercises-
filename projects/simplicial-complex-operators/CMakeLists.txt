@@ -96,3 +96,14 @@ add_executable(test-sco "${TEST_SRCS}")
 target_include_directories(test-sco PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include/")
 target_include_directories(test-sco PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../../core/include/")
 target_link_libraries(test-sco geometry-central polyscope gtest)
+
+function(deploy_input TARGET_NAME)
+  add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+          COMMAND ${CMAKE_COMMAND} -E copy_directory
+          "${CMAKE_SOURCE_DIR}/input"
+          "$<TARGET_FILE_DIR:${TARGET_NAME}>/../../../input"
+  )
+endfunction()
+# а затем
+deploy_input(main)
+deploy_input(test-sco)
