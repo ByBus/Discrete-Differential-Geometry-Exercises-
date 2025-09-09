@@ -56,12 +56,22 @@ void SimplicialComplexOperators::assignElementIndices() {
  * Returns: The sparse vertex-edge adjacency matrix which gets stored in the global variable A0.
  */
 SparseMatrix<size_t> SimplicialComplexOperators::buildVertexEdgeAdjacencyMatrix() const {
-
-    // TODO
+    size_t rows = mesh->nEdges();
+    size_t cols = mesh->nVertices();
+    SparseMatrix<size_t> matrix = SparseMatrix<size_t>(rows, cols);
+    matrix.reserve(Eigen::VectorXi::Constant(cols,2));
     // Note: You can build an Eigen sparse matrix from triplets, then return it as a Geometry Central SparseMatrix.
     // See <https://eigen.tuxfamily.org/dox/group__TutorialSparse.html> for documentation.
+    EdgeSet edges = mesh->edges();
+    for (Edge edge : edges) {
+        size_t edgeIndex = edge.getIndex();
+        std::array<Vertex, 2> vertices = edge.adjacentVertices();
+        for (Vertex v : vertices) {
+            matrix.insert(edgeIndex, v.getIndex()) = 1;
+        }
+    }
 
-    return identityMatrix<size_t>(1); // placeholder
+    return matrix;
 }
 
 /*
