@@ -137,9 +137,14 @@ Vector<size_t> SimplicialComplexOperators::buildEdgeVector(const MeshSubset& sub
  * Returns: Vector of length |F|, where |F| = # of faces in mesh.
  */
 Vector<size_t> SimplicialComplexOperators::buildFaceVector(const MeshSubset& subset) const {
+    auto vector = Vector<size_t>(mesh->nFaces());
+    vector.setZero();
 
-    // TODO
-    return Vector<size_t>::Zero(1);
+    for (const size_t face :  subset.faces) {
+        vector[face] = 1;
+    }
+
+    return vector;
 }
 
 /*
