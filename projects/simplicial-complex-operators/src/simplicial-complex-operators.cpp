@@ -1,6 +1,8 @@
 // Implement member functions for SimplicialComplexOperators class.
 #include "simplicial-complex-operators.h"
 
+#include <unordered_map>
+
 using namespace geometrycentral;
 using namespace geometrycentral::surface;
 
@@ -281,7 +283,46 @@ int SimplicialComplexOperators::isPureComplex(const MeshSubset& subset) const {
  * Returns: The boundary of the given subset.
  */
 MeshSubset SimplicialComplexOperators::boundary(const MeshSubset& subset) const {
+    auto boundary = MeshSubset();
 
-    // TODO
-    return subset; // placeholder
+    if (!subset.faces.empty()) {
+        std::set<size_t> edges;
+        std::unordered_map<size_t, int> edgesCount;
+
+        for (size_t faceIndex : subset.faces) {
+            auto edgesOfFace = (mesh->face(faceIndex)).adjacentEdges();
+            for (Edge edge : edgesOfFace) {
+                size_t edgeIndex = edge.getIndex();
+                int count = ++edgesCount[edgeIndex];
+                if (count == 1) {
+                    edges.insert(edgeIndex);
+                } else if (count == 2) {
+                    edges.erase(edgeIndex);
+                }
+            }
+        }
+        boundary.addEdges(edges);
+        boundary = closure(boundary);
+    }
+
+    if (!subset.edges.empty()) {
+        std::set<size_t> vertices;
+        std::unordered_map<size_t, int> vertsCount;
+
+        for (size_t edgeIndex : subset.edges) {
+            auto vertsOfEdge = (mesh->edge(edgeIndex)).adjacentVertices();
+            for (Vertex vert : vertsOfEdge) {
+                size_t vertIndex = vert.getIndex();
+                int count = ++vertsCount[vertIndex];
+                if (count == 1) {
+                    vertices.insert(vertIndex);
+                } else if (count == 2) {
+                    vertices.erase(vertIndex);
+                }
+            }
+        }
+        boundary.addVertices(vertices);
+    }
+
+    return boundary;
 }
