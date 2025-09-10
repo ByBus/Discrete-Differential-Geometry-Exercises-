@@ -192,9 +192,37 @@ MeshSubset SimplicialComplexOperators::star(const MeshSubset& subset) const {
  * Returns: The closure of the given subset.
  */
 MeshSubset SimplicialComplexOperators::closure(const MeshSubset& subset) const {
+    std::set<size_t> verticesClosure(subset.vertices.begin(), subset.vertices.end());
+    std::set<size_t> edgesClosure(subset.edges.begin(), subset.edges.end());
 
-    // TODO
-    return subset; // placeholder
+    auto edgesVector = buildEdgeVector(subset);
+    auto facesVector = buildFaceVector(subset);
+
+    auto faceToEdge = buildFaceEdgeAdjacencyMatrix();
+    auto vertsToEdge = buildVertexEdgeAdjacencyMatrix();
+
+    for (int k = 0; k < faceToEdge.outerSize(); ++k) {
+        for (SparseMatrix<size_t>::InnerIterator it(faceToEdge, k); it; ++it) {
+            Eigen::Index face = it.row();
+            if (facesVector(face) == 1) {
+                Eigen::Index edge = it.col();
+                edgesClosure.insert(edge);
+                edgesVector[edge] = 1;
+            }
+        }
+    }
+
+    for (int k = 0; k < vertsToEdge.outerSize(); ++k) {
+        for (SparseMatrix<size_t>::InnerIterator it(vertsToEdge, k); it; ++it) {
+            if (edgesVector(it.row()) == 1) {
+                auto vert= it.col();
+                verticesClosure.insert(vert);
+            }
+        }
+    }
+
+
+    return MeshSubset(verticesClosure, edgesClosure, subset.faces);
 }
 
 /*
