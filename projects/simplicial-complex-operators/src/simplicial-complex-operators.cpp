@@ -258,9 +258,20 @@ bool SimplicialComplexOperators::isComplex(const MeshSubset& subset) const {
  * Returns: int representing the degree of the given complex (-1 if not pure)
  */
 int SimplicialComplexOperators::isPureComplex(const MeshSubset& subset) const {
+    std::set<size_t> verts, edges, faces;
+    int degree = -1;
+    if (!subset.faces.empty()) {
+        degree = 2;
+        faces.insert(subset.faces.begin(), subset.faces.end());
+    } else if (!subset.edges.empty()) {
+        degree = 1;
+        edges.insert(subset.edges.begin(), subset.edges.end());
+    } else if (!subset.vertices.empty()) {
+        return 0;
+    }
 
-    // TODO
-    return -1; // placeholder
+    if (degree > 0 && subset.equals(closure(MeshSubset(verts, edges, faces)))) return degree;
+    return -1;
 }
 
 /*
