@@ -166,7 +166,7 @@ MeshSubset SimplicialComplexOperators::star(const MeshSubset& subset) const {
     for (int k = 0; k < vertsToEdge.outerSize(); ++k) {
         for (SparseMatrix<size_t>::InnerIterator it(vertsToEdge, k); it; ++it) {
             if (vertVector(it.col()) == 1) {
-                auto edge= it.row();
+                auto edge = it.row();
                 edgesStar.insert(edge);
                 edgesVector[edge] = 1;
             }
@@ -215,7 +215,7 @@ MeshSubset SimplicialComplexOperators::closure(const MeshSubset& subset) const {
     for (int k = 0; k < vertsToEdge.outerSize(); ++k) {
         for (SparseMatrix<size_t>::InnerIterator it(vertsToEdge, k); it; ++it) {
             if (edgesVector(it.row()) == 1) {
-                auto vert= it.col();
+                auto vert = it.col();
                 verticesClosure.insert(vert);
             }
         }
@@ -232,9 +232,12 @@ MeshSubset SimplicialComplexOperators::closure(const MeshSubset& subset) const {
  * Returns: The link of the given subset.
  */
 MeshSubset SimplicialComplexOperators::link(const MeshSubset& subset) const {
+    auto sc = closure(star(subset));
+    auto cs = star(closure(subset));
 
-    // TODO
-    return subset; // placeholder
+    sc.deleteSubset(cs);
+
+    return sc;
 }
 
 /*
